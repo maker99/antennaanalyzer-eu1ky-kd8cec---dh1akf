@@ -204,6 +204,9 @@ void OSL_ScanErrCorr(void(*progresscb)(uint32_t))
 }
 
 //Linear interpolation added by OM0IM
+//Reworked: interpolate between the exact calibration frequencies of idx and idx+1
+//(no read past the last entry, correct fraction at the 150 MHz step border),
+//and take the shortest way around +/-pi when interpolating the phase.
 void OSL_CorrectErr(uint32_t fhz, float *magdif, float *phdif)
 {
     if (!osl_err_loaded)
@@ -211,33 +214,32 @@ void OSL_CorrectErr(uint32_t fhz, float *magdif, float *phdif)
     int idx = GetIndexForFreq(fhz);
     if (-1 == idx)
         return;
-    float correct;
-    if (fhz >= CFG_GetParam(CFG_PARAM_BAND_FMAX))
-        correct = 0.0f;
-    else
-    {
-        correct = osl_errCorr[idx + 1].mag0;
-        correct = correct - osl_errCorr[idx].mag0;
-    }
-    if(idx > MID_IDX)
-        correct = osl_errCorr[idx].mag0 + (correct * (((float)fhz / OSL_SCAN_STEP) - (fhz / OSL_SCAN_STEP)));
-    else
-        correct = osl_errCorr[idx].mag0 + (correct * (((float)fhz / OSL_SMALL_SCAN_STEP) - (fhz / OSL_SMALL_SCAN_STEP)));
-    *magdif *= correct;
+    int nEntries = (int)OSL_NUM_VALID_ENTRIES;
+    if (idx >= nEntries)
+        idx = nEntries - 1;
 
-    if (fhz == CFG_GetParam(CFG_PARAM_BAND_FMAX))
-        correct = 0.0f;
-    else
+    float mag = osl_errCorr[idx].mag0;
+    float phase = osl_errCorr[idx].phase0;
+    if (idx + 1 < nEntries)
     {
-        correct = osl_errCorr[idx + 1].phase0;
-        correct = correct - osl_errCorr[idx].phase0;
+        uint32_t f0 = OSL_GetCalFreqByIdx(idx);
+        uint32_t f1 = OSL_GetCalFreqByIdx(idx + 1);
+        if (f1 > f0 && fhz > f0)
+        {
+            float frac = (float)(fhz - f0) / (float)(f1 - f0);
+            if (frac > 1.0f)
+                frac = 1.0f;
+            mag += (osl_errCorr[idx + 1].mag0 - mag) * frac;
+            float dph = osl_errCorr[idx + 1].phase0 - phase;
+            if (dph > M_PI)
+                dph -= 2 * M_PI;
+            else if (dph < -M_PI)
+                dph += 2 * M_PI;
+            phase += dph * frac;
+        }
     }
-    if(idx>MID_IDX)
-        correct = osl_errCorr[idx].phase0 + (correct * (((float)fhz / OSL_SCAN_STEP) - (fhz / OSL_SCAN_STEP)));
-    else
-        correct = osl_errCorr[idx].phase0 + (correct * (((float)fhz / OSL_SMALL_SCAN_STEP) - (fhz / OSL_SMALL_SCAN_STEP)));
-
-    *phdif -= correct;
+    *magdif *= mag;
+    *phdif -= phase;
 }
 
 
