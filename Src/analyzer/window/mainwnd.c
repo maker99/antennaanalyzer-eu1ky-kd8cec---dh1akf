@@ -742,7 +742,7 @@ void InitVoltage(void){
 //KD8CEC : for Visible Voltage indicator from hidden by other screen
 void DisplayVoltage()
 {
-    char text1[10];
+    char text1[24]; //was 10, " 4.12V  85 " needs 12 bytes
     LCDColor vbg;
 
     //Modified by KD8CEC for users request
@@ -750,7 +750,7 @@ void DisplayVoltage()
     //strcat(text1,"%");
     //sprintf(text1,"%5.2fV %3.0f%% ", VoltFloat, percent);
     //2019.03.26 removed % mark
-    sprintf(text1,"%5.2fV %3.0f ", VoltFloat, percent);
+    snprintf(text1, sizeof(text1), "%5.2fV %3.0f ", VoltFloat, percent);
 
     //vbg=BackGrColor;
     vbg = LCD_RGB(64, 64, 64);  //
@@ -769,7 +769,7 @@ void DisplayVoltage()
 //KD8CEC : RESIZE FONT AND CHANGE POSITION
 void Voltage(void)
 {
-    char text1[10];
+    char text1[24];
     int VoltRaw;
     if(Volt_max_Display == 0)
         return;
@@ -778,7 +778,7 @@ void Voltage(void)
     VoltRaw = UB_ADC3_SINGLE_Read_MW(ADC_PF9);
 
     if(VoltRaw <= 0){
-        sprintf(text1,"Error: %d ", VoltRaw);
+        snprintf(text1, sizeof(text1), "Error: %d ", VoltRaw);
         FONT_Write(FONT_FRAN, TextColor, LCD_RED, 340, 230, text1);
         return;
     }
