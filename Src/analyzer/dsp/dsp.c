@@ -77,7 +77,8 @@ static float complex DSP_FFT(int channel)
 {
     float magnitude, phase;
     uint32_t i;
-    arm_rfft_fast_instance_f32 S;
+    static arm_rfft_fast_instance_f32 S;
+    static int fftReady = 0;
 
     int16_t* pBuf = &audioBuf[NDUMMY + (channel != 0)];
     for(i = 0; i < NSAMPLES; i++)
@@ -86,7 +87,11 @@ static float complex DSP_FFT(int channel)
         pBuf += 2;
     }
 
-    arm_rfft_fast_init_f32(&S, NSAMPLES);
+    if (!fftReady)
+    {//The FFT tables only depend on NSAMPLES: initialise them once
+        arm_rfft_fast_init_f32(&S, NSAMPLES);
+        fftReady = 1;
+    }
     arm_rfft_fast_f32(&S, rfft_input, rfft_output, 0);
 
     //Calculate magnitude value considering +/-2 bins from maximum
@@ -94,8 +99,8 @@ static float complex DSP_FFT(int channel)
     for (i = FFTBIN - 2; i <= FFTBIN + 2; i++)
     {
         float complex binf = prfft[i];
-        float bin_magnitude = cabsf(binf) / (NSAMPLES/2);
-        power += powf(bin_magnitude, 2);
+        float re = crealf(binf), im = cimagf(binf);
+        power += (re * re + im * im) * (1.0f / ((NSAMPLES/2) * (NSAMPLES/2))); //|bin/(N/2)|^2 without sqrt/powf
     }
     magnitude = sqrtf(power);
 
