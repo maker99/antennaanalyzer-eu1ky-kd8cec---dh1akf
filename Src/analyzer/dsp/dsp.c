@@ -295,7 +295,7 @@ REMEASURE:
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
     phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     {//need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
@@ -374,7 +374,7 @@ REMEASURE:
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
     phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     {//need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
@@ -466,7 +466,7 @@ REMEASURE:
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
     phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     {//need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
@@ -565,7 +565,7 @@ void DSP_MeasureTrack(uint32_t freqHz, int applyErrCorr, int applyOSL, int nMeas
 */
     //phdif = DSP_FilterArray(phdif_buf, nMeasurements, retries);
     /*
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     {//need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
