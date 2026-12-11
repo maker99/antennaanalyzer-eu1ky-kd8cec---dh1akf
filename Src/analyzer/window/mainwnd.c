@@ -288,7 +288,7 @@ void Reload_Proc(void){// WK ***************************************************
     Page--;
     EndFlag=1;
     newLoad=1;
-    Line+=Pmax-1;
+    if(Pmax>0) Line+=Pmax-1;// no file: stay on line 0 (Line was 65535, cursor drawn over the title)
     idx=Line%12;
     LCD_Rectangle(LCD_MakePoint(0,idx*16+31), LCD_MakePoint(280,idx*16+16+32),CurvColor);
 
