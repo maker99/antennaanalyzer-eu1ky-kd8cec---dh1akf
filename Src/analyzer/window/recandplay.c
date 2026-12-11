@@ -865,7 +865,6 @@ void StartPlay(void)
     //Start Play
     //FileRead
     res = f_read(&fp, PLAY_BUFF, sizeof(PLAY_BUFF), &br);
-    readSendCount;
 
     if (br != sizeof(PLAY_BUFF))
     {

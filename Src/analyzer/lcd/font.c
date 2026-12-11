@@ -118,6 +118,7 @@ int FONT_Write_RightAlign(FONTS fnt, LCDColor fg, LCDColor bg, uint16_t x, uint1
         drawX = x;
 
     FONT_Write(fnt, fg, bg, drawX, y, pStr);
+    return drawX;
 }
 
 void FONT_ClearLine(FONTS fnt, LCDColor bg, uint16_t y0)

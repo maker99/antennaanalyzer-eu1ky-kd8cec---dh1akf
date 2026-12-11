@@ -40,7 +40,7 @@ static void adf4350_calc_div(uint32_t fhz, uint32_t* rfdiv_out, uint32_t* div_in
             break;
         }
         mask >>= 1;
-        *rfdiv_out--;
+        (*rfdiv_out)--;
     }
     // rfd is 16, 8, 4, 2 or 1 at this point
     // *rfdiv_out is 4, 3, 2, 1 or 0 respectively at this point - the value to be placed to ADF4350 register R4

@@ -464,6 +464,9 @@ int Delta(int binMax0, int binMax1, int binMax2){
         //color=LCD_COLOR_ORANGE;
         return binMax2-176;
     }
+    //No pattern recognised: handle it like "no signal" instead of returning garbage
+    breaker=9;
+    return 0;
 }
 
 void ShowSpectLine(int x){
