@@ -118,6 +118,10 @@ void LCD_FillRect(LCDPoint p1, LCDPoint p2, LCDColor color)
     if (p2.x >= LCD_GetWidth()) p2.x = LCD_GetWidth() - 1;
     if (p1.y >= LCD_GetHeight()) p1.y = LCD_GetHeight() - 1;
     if (p2.y >= LCD_GetHeight()) p2.y = LCD_GetHeight() - 1;
+    //An empty rectangle (p2 before p1) gave a negative size, i.e. a huge DMA2D fill past the
+    //framebuffer that overwrote whatever lies after it in SDRAM. Draw nothing instead.
+    if (p2.x < p1.x || p2.y < p1.y)
+        return;
 
     color |= 0xFF000000;
     BSP_LCD_SetTextColor(color);
@@ -208,6 +212,10 @@ void LCD_VLine(LCDPoint a, uint16_t lenght, LCDColor color)
         a.x = LCD_GetWidth() - 1;
     if (a.y >= LCD_GetHeight())
         a.y = LCD_GetHeight() - 1;
+    if (lenght > LCD_GetHeight() - a.y) //never draw below the last line
+        lenght = LCD_GetHeight() - a.y;
+    if (0 == lenght)
+        return;
     color |= 0xFF000000ul;
     BSP_LCD_SetTextColor(color);
     BSP_LCD_DrawVLine(a.x, a.y, lenght);
@@ -219,6 +227,10 @@ void LCD_HLine(LCDPoint a, uint16_t lenght, LCDColor color)
         a.x = LCD_GetWidth() - 1;
     if (a.y >= LCD_GetHeight())
         a.y = LCD_GetHeight() - 1;
+    if (lenght > LCD_GetWidth() - a.x) //never wrap past the end of the line
+        lenght = LCD_GetWidth() - a.x;
+    if (0 == lenght)
+        return;
     color |= 0xFF000000ul;
     BSP_LCD_SetTextColor(color);
     BSP_LCD_DrawHLine(a.x, a.y, lenght);

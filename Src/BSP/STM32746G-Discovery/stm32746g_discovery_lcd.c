@@ -797,6 +797,10 @@ void BSP_LCD_DisplayStringAtLine(uint16_t Line, uint8_t *ptr)
 void BSP_LCD_DrawHLine(uint16_t Xpos, uint16_t Ypos, uint16_t Length)
 {
   uint32_t  Xaddress = 0;
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (Xpos >= BSP_LCD_GetXSize() || Ypos >= BSP_LCD_GetYSize()) return;
+  if (Length > BSP_LCD_GetXSize() - Xpos) Length = BSP_LCD_GetXSize() - Xpos;
+  if (Length == 0) return;
 
   /* Get the line address */
   if(hLtdcHandler.LayerCfg[ActiveLayer].PixelFormat == LTDC_PIXEL_FORMAT_RGB565)
@@ -822,6 +826,10 @@ void BSP_LCD_DrawHLine(uint16_t Xpos, uint16_t Ypos, uint16_t Length)
 void BSP_LCD_DrawVLine(uint16_t Xpos, uint16_t Ypos, uint16_t Length)
 {
   uint32_t  Xaddress = 0;
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (Xpos >= BSP_LCD_GetXSize() || Ypos >= BSP_LCD_GetYSize()) return;
+  if (Length > BSP_LCD_GetYSize() - Ypos) Length = BSP_LCD_GetYSize() - Ypos;
+  if (Length == 0) return;
 
   /* Get the line address */
   if(hLtdcHandler.LayerCfg[ActiveLayer].PixelFormat == LTDC_PIXEL_FORMAT_RGB565)
@@ -1048,6 +1056,8 @@ void BSP_LCD_DrawEllipse(int Xpos, int Ypos, int XRadius, int YRadius)
   */
 void BSP_LCD_DrawPixel(uint16_t Xpos, uint16_t Ypos, uint32_t RGB_Code)
 {
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (Xpos >= BSP_LCD_GetXSize() || Ypos >= BSP_LCD_GetYSize()) return;
   /* Write data value to all SDRAM memory */
   if(hLtdcHandler.LayerCfg[ActiveLayer].PixelFormat == LTDC_PIXEL_FORMAT_RGB565)
   { /* RGB565 format */
@@ -1178,6 +1188,11 @@ void BSP_LCD_DrawBitmap(uint32_t Xpos, uint32_t Ypos, uint8_t *pbmp)
 void BSP_LCD_FillRect(uint16_t Xpos, uint16_t Ypos, uint16_t Width, uint16_t Height)
 {
   uint32_t  x_address = 0;
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (Xpos >= BSP_LCD_GetXSize() || Ypos >= BSP_LCD_GetYSize()) return;
+  if (Width > BSP_LCD_GetXSize() - Xpos) Width = BSP_LCD_GetXSize() - Xpos;
+  if (Height > BSP_LCD_GetYSize() - Ypos) Height = BSP_LCD_GetYSize() - Ypos;
+  if (Width == 0 || Height == 0) return;
 
   /* Set the text color */
   BSP_LCD_SetTextColor(DrawProp[ActiveLayer].TextColor);
